@@ -1,0 +1,854 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Ibex Lib — Super Administrator Command Center</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .font-editorial { font-family: 'Playfair Display', Georgia, serif; }
+
+    /* Crimson Red Abstract Waves + Golden Light Filaments Background */
+    body {
+      background:
+        radial-gradient(circle at 18% 20%, rgba(239, 68, 68, 0.45), transparent 45%),
+        radial-gradient(circle at 82% 78%, rgba(153, 27, 27, 0.85), transparent 55%),
+        linear-gradient(135deg, #b91c1c 0%, #7f1d1d 45%, #450a0a 100%);
+      background-attachment: fixed;
+    }
+
+    @keyframes waliaStride {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-2.5px) rotate(-2deg); }
+    }
+    .walia-animate { animation: waliaStride 2.2s ease-in-out infinite; }
+
+    @keyframes stampSlam {
+      0% { transform: scale(2.4) rotate(-22deg); opacity: 0; }
+      70% { transform: scale(0.92) rotate(-10deg); opacity: 1; }
+      100% { transform: scale(1) rotate(-12deg); opacity: 1; }
+    }
+    .stamp-pressed {
+      animation: stampSlam 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+  </style>
+</head>
+<body class="text-[#0C4137] min-h-screen p-2 sm:p-5 relative overflow-x-hidden">
+
+  <!-- Decorative SVG Red Waves & Golden Filaments matching the reference artwork -->
+  <svg class="fixed inset-0 w-full h-full pointer-events-none opacity-65 z-0" viewBox="0 0 1440 900" preserveAspectRatio="none">
+    <path d="M-100,220 C320,440 680,-40 1540,180 L1540,420 C720,160 360,640 -100,420 Z" fill="#dc2626" opacity="0.32" />
+    <path d="M-80,680 C440,520 960,820 1520,560 L1520,920 L-80,920 Z" fill="#991b1b" opacity="0.45" />
+    <path d="M-40,560 C380,480 620,690 1240,460" fill="none" stroke="url(#goldFilament)" stroke-width="2.5" />
+    <path d="M120,640 C480,520 740,610 1380,430" fill="none" stroke="url(#goldFilament)" stroke-width="1.4" opacity="0.8" />
+    <defs>
+      <linearGradient id="goldFilament" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#facc15" stop-opacity="0" />
+        <stop offset="50%" stop-color="#fef08a" stop-opacity="1" />
+        <stop offset="100%" stop-color="#f59e0b" stop-opacity="0" />
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed top-5 right-5 z-50 max-w-md bg-[#0C4137] text-[#E6FBF6] border-2 border-[#FACC15] px-5 py-3.5 rounded-2xl shadow-2xl text-sm font-bold"></div>
+
+  <!-- Main Super Admin Flagship Shell -->
+  <div class="relative z-10 max-w-[1480px] mx-auto bg-white/95 backdrop-blur-md rounded-[32px] shadow-2xl overflow-hidden border-2 border-[#FACC15]/50">
+
+    <!-- Top Executive Command Strip -->
+    <div class="bg-gradient-to-r from-[#450a0a] via-[#7f1d1d] to-[#0C4137] text-[#E6FBF6] px-6 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div class="flex items-center gap-3">
+        <span class="px-3.5 py-1 rounded-full bg-[#FACC15] text-[#450a0a] font-extrabold uppercase tracking-wider shadow">
+          👑 Highest Authority • Super Administrator
+        </span>
+        <span class="font-semibold text-amber-100">
+          The Ibex Lib Smart Library Management System • Full Executive Oversight (Users, Content & Finance)
+        </span>
+      </div>
+      <div class="flex items-center gap-2.5">
+        <span class="px-3 py-1 rounded-full bg-[#06D6A0]/20 border border-[#06D6A0] text-[#06D6A0] font-bold">
+          5 Libraries • 3,050+ Books • 10 Banks
+        </span>
+        <span id="stamp-counter-pill" class="px-3 py-1 rounded-full bg-rose-600 text-white font-extrabold">
+          🔏 Official Stamps Issued: 18
+        </span>
+      </div>
+    </div>
+
+    <!-- 2-Column Executive Workspace -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 min-h-[86vh]">
+
+      <!-- Left Command Navigation -->
+      <aside class="lg:col-span-3 xl:col-span-2 bg-gradient-to-b from-[#0C4137] to-[#071f1a] text-[#E6FBF6] p-5 flex flex-col justify-between border-r border-[#FACC15]/30">
+        <div class="space-y-6">
+          <!-- Moving Green Walia Logo with Crimson-Gold Crown Halo -->
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#991b1b] via-[#0C4137] to-[#06D6A0] p-1.5 shadow-lg border-2 border-[#FACC15] flex items-center justify-center shrink-0">
+              <svg viewBox="0 0 80 80" class="w-full h-full walia-animate">
+                <path d="M22 36 C25 30, 44 30, 52 35 C55 38, 53 46, 47 48 L27 48 Z" fill="#06D6A0" stroke="#E6FBF6" stroke-width="1.5"/>
+                <path d="M50 33 L62 28 L66 33 L61 37 L52 38 Z" fill="#06D6A0" stroke="#E6FBF6" stroke-width="1.5"/>
+                <path d="M54 29 C49 16, 35 12, 27 18 C34 16, 44 19, 50 30" fill="none" stroke="#FACC15" stroke-width="3.2" stroke-linecap="round"/>
+                <path d="M29 46 L26 60 M48 46 L53 60" stroke="#E6FBF6" stroke-width="3" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div>
+              <h1 class="font-extrabold text-base text-white leading-tight">The Ibex Lib</h1>
+              <span class="text-[11px] font-extrabold text-[#FACC15]">Super Admin HQ</span>
+            </div>
+          </div>
+
+          <!-- Executive Navigation -->
+          <nav class="space-y-1.5">
+            <button onclick="switchSection('command-hub', this)" class="nav-item w-full text-left px-4 py-3 rounded-2xl text-xs font-extrabold bg-gradient-to-r from-[#b91c1c] to-[#991b1b] text-white border border-[#FACC15]/50 flex items-center gap-2.5 shadow transition">
+              <span>🏛️</span> Executive Command Hub
+            </button>
+            <button onclick="switchSection('reports-inbox', this)" class="nav-item w-full text-left px-4 py-3 rounded-2xl text-xs font-bold hover:bg-white/10 flex items-center gap-2.5 transition">
+              <span>📥</span> 3-Quarter Reports Inbox
+            </button>
+            <button onclick="switchSection('letter-studio', this)" class="nav-item w-full text-left px-4 py-3 rounded-2xl text-xs font-bold hover:bg-white/10 flex items-center gap-2.5 transition">
+              <span>📜</span> 12 Command Letters & Stamp
+            </button>
+            <button onclick="switchSection('approval-demos', this)" class="nav-item w-full text-left px-4 py-3 rounded-2xl text-xs font-bold hover:bg-white/10 flex items-center gap-2.5 transition">
+              <span>✅</span> 3 Approval Letter Demos
+            </button>
+            <button onclick="switchSection('new-book-directive', this)" class="nav-item w-full text-left px-4 py-3 rounded-2xl text-xs font-bold hover:bg-white/10 flex items-center gap-2.5 transition">
+              <span>📚</span> New Book Arrival Letter
+            </button>
+            <button onclick="switchSection('agreements-updates', this)" class="nav-item w-full text-left px-4 py-3 rounded-2xl text-xs font-bold hover:bg-white/10 flex items-center gap-2.5 transition">
+              <span>🤝</span> Agreements & Site Updates
+            </button>
+            <button onclick="switchSection('user-telemetry', this)" class="nav-item w-full text-left px-4 py-3 rounded-2xl text-xs font-bold hover:bg-white/10 flex items-center gap-2.5 transition">
+              <span>📡</span> User Interaction Monitor
+            </button>
+          </nav>
+        </div>
+
+        <!-- Supreme Authority Badge -->
+        <div class="p-4 rounded-2xl bg-[#7f1d1d]/70 border border-[#FACC15]/40 text-xs space-y-1.5 mt-6">
+          <p class="font-extrabold text-[#FACC15]">🔏 Digital Seal Ready</p>
+          <p class="opacity-90 text-[11px]">Every directive, approval, and new book order carries the official Super Admin seal.</p>
+        </div>
+      </aside>
+
+      <!-- Main Executive Content Area -->
+      <main class="lg:col-span-9 xl:col-span-10 p-6 sm:p-8 space-y-8 overflow-y-auto">
+
+        <!-- ==================================================================
+             SECTION 1: EXECUTIVE COMMAND HUB
+             ================================================================== -->
+        <section id="sec-command-hub" class="admin-section space-y-6">
+          <div class="rounded-3xl bg-gradient-to-r from-[#7f1d1d] via-[#991b1b] to-[#0C4137] p-6 sm:p-8 text-white flex flex-wrap items-center justify-between gap-4 shadow-xl border border-[#FACC15]/40">
+            <div class="space-y-1.5">
+              <span class="px-3 py-1 rounded-full bg-[#FACC15] text-[#450a0a] text-xs font-extrabold uppercase">Supreme Governance & Orchestration</span>
+              <h2 class="text-2xl sm:text-3xl font-editorial font-extrabold">The Ibex Lib — Super Administrator Command Center</h2>
+              <p class="text-sm text-amber-100/95 max-w-[65ch]">
+                Review reports from Users, Content Managers, and Finance Managers; issue stamped command letters across 12 templates; sign sponsorship agreements; and broadcast system updates.
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2.5">
+              <button onclick="switchSection('letter-studio')" class="px-5 py-3 rounded-full bg-[#FACC15] text-[#450a0a] text-xs font-extrabold uppercase shadow hover:bg-yellow-300 transition">
+                📜 Issue Stamped Letter →
+              </button>
+            </div>
+          </div>
+
+          <!-- 4 Cross-System KPI Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="p-5 rounded-3xl bg-rose-50 border-2 border-rose-200 space-y-1">
+              <span class="text-xs font-extrabold uppercase text-rose-800">3-Quarter Reports Received</span>
+              <p class="text-3xl font-extrabold text-[#450a0a]">9 Reports</p>
+              <p class="text-xs text-slate-600">3 Users • 3 Content • 3 Finance</p>
+            </div>
+            <div class="p-5 rounded-3xl bg-[#E6FBF6] border-2 border-[#06D6A0]/50 space-y-1">
+              <span class="text-xs font-extrabold uppercase text-[#059669]">Active Readers & Telemetry</span>
+              <p class="text-3xl font-extrabold text-[#0C4137]">5,420</p>
+              <p class="text-xs text-slate-600">3,050+ Books • 320 Chairs</p>
+            </div>
+            <div class="p-5 rounded-3xl bg-amber-50 border-2 border-amber-300 space-y-1">
+              <span class="text-xs font-extrabold uppercase text-amber-800">Treasury & 10 Banks</span>
+              <p class="text-3xl font-extrabold text-[#0C4137]">1.945M ETB</p>
+              <p class="text-xs text-slate-600">CBE + 9 National Banks Verified</p>
+            </div>
+            <div class="p-5 rounded-3xl bg-[#0C4137] text-white border-2 border-[#FACC15]/50 space-y-1">
+              <span class="text-xs font-extrabold uppercase text-[#FACC15]">Active Business Sponsorships</span>
+              <p id="kpi-sponsors" class="text-3xl font-extrabold">6 Partners</p>
+              <p class="text-xs opacity-85">All departments notified</p>
+            </div>
+          </div>
+
+          <!-- Quick Overview Grid: Recent Reports + Live System Broadcast -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-7 p-6 rounded-3xl bg-white border border-rose-200 shadow-sm space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="font-extrabold text-lg text-[#450a0a]">Latest Reports from Users, Content & Finance</h3>
+                <button onclick="switchSection('reports-inbox')" class="text-xs font-extrabold text-rose-700 underline">Open Full Inbox →</button>
+              </div>
+              <div id="hub-reports-preview" class="space-y-3"></div>
+            </div>
+
+            <div class="lg:col-span-5 p-6 rounded-3xl bg-[#E6FBF6]/80 border border-[#06D6A0]/40 space-y-4">
+              <h3 class="font-extrabold text-lg text-[#0C4137]">Live Platform Updates & Agreements</h3>
+              <div id="hub-updates-preview" class="space-y-3 text-xs"></div>
+              <button onclick="switchSection('agreements-updates')" class="w-full py-3 rounded-2xl bg-[#0C4137] text-[#FACC15] text-xs font-extrabold uppercase">
+                + Publish Update or New Sponsorship
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================================================================
+             SECTION 2: REPORTS INBOX FROM ALL 3 QUARTERS
+             (Users, Content Managers, and Finance Managers)
+             ================================================================== -->
+        <section id="sec-reports-inbox" class="admin-section hidden space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span class="px-3 py-1 rounded-full bg-rose-700 text-white text-xs font-extrabold uppercase">Unified Reporting Desk</span>
+              <h2 class="text-2xl font-extrabold mt-2 text-[#450a0a]">Reports Received from Users, Content & Finance</h2>
+              <p class="text-sm text-slate-600">Inspect incoming reports from all 3 quarters and respond with an official stamped command letter.</p>
+            </div>
+            <div class="flex flex-wrap gap-2 bg-rose-50 p-1.5 rounded-full border border-rose-200">
+              <button onclick="filterReports('ALL', this)" class="rep-filter px-4 py-1.5 rounded-full text-xs font-extrabold bg-[#7f1d1d] text-white">All 3 Quarters</button>
+              <button onclick="filterReports('Users', this)" class="rep-filter px-4 py-1.5 rounded-full text-xs font-extrabold">👤 Users</button>
+              <button onclick="filterReports('Content Manager', this)" class="rep-filter px-4 py-1.5 rounded-full text-xs font-extrabold">📚 Content Manager</button>
+              <button onclick="filterReports('Finance Manager', this)" class="rep-filter px-4 py-1.5 rounded-full text-xs font-extrabold">💰 Finance Manager</button>
+            </div>
+          </div>
+
+          <div id="reports-inbox-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+        </section>
+
+        <!-- ==================================================================
+             SECTION 3: 12 COMMAND LETTER TEMPLATES + INTERACTIVE OFFICIAL STAMP
+             ================================================================== -->
+        <section id="sec-letter-studio" class="admin-section hidden space-y-6">
+          <div>
+            <span class="px-3 py-1 rounded-full bg-[#FACC15] text-[#450a0a] text-xs font-extrabold uppercase">Supreme Command Directives</span>
+            <h2 class="text-2xl font-extrabold mt-2 text-[#450a0a]">12 Official Command Letter Templates & Interactive Seal Stamp</h2>
+            <p class="text-sm text-slate-600 max-w-[65ch]">
+              Select any of the <strong>12 departmental command templates</strong> (Investment, Content, Finance, User Governance, Security, Branches), customize the directive, and press the <strong>Official Super Admin Stamp</strong> onto the letter before sending.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Left: 12 Templates Selector -->
+            <div class="lg:col-span-5 space-y-2 max-h-[620px] overflow-y-auto pr-1" id="twelve-templates-list"></div>
+
+            <!-- Right: Official Letter Paper & Pressable Stamp -->
+            <div class="lg:col-span-7 p-6 sm:p-8 rounded-3xl bg-[#fffdf7] border-2 border-amber-400 shadow-xl space-y-5 relative">
+              <div class="flex flex-wrap justify-between items-start border-b-2 border-[#7f1d1d]/20 pb-4 gap-3">
+                <div>
+                  <span class="text-xs font-extrabold uppercase text-rose-800" id="ltr-code">DIRECTIVE: ADM-CMD-01</span>
+                  <h3 class="text-xl font-editorial font-extrabold text-[#0C4137]" id="ltr-title">Investment Capital Authorization Directive</h3>
+                  <p class="text-xs font-bold text-[#059669]" id="ltr-recipient">To: Finance Manager & Treasury Department</p>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-[#0C4137] text-[#FACC15] text-xs font-extrabold">Date: Dec 4, 2026</span>
+              </div>
+
+              <div>
+                <label class="block text-xs font-extrabold uppercase text-slate-500 mb-1">Editable Official Command Letter Body</label>
+                <textarea id="ltr-body" rows="6" class="w-full p-4 rounded-2xl bg-white border border-amber-300 text-sm leading-relaxed text-slate-800"></textarea>
+              </div>
+
+              <!-- Interactive Official Stamp Zone -->
+              <div class="p-4 rounded-2xl bg-rose-50/80 border border-rose-200 flex flex-wrap items-center justify-between gap-4">
+                <div class="space-y-1">
+                  <p class="text-xs font-extrabold uppercase text-rose-900">Super Administrator Official Seal</p>
+                  <p class="text-xs text-slate-600" id="stamp-status-text">Status: Unstamped — Press the stamp button to authenticate.</p>
+                </div>
+
+                <!-- Visual Ink Stamp Imprint -->
+                <div id="official-stamp-imprint" class="hidden border-4 border-rose-700 text-rose-800 rounded-full w-32 h-32 flex flex-col items-center justify-center text-center p-2 bg-rose-100/70 shadow-inner select-none">
+                  <span class="text-[9px] font-extrabold uppercase tracking-widest">THE IBEX LIB</span>
+                  <span class="text-xs font-black uppercase text-rose-900 border-y border-rose-700 my-0.5 py-0.5">SUPER ADMIN</span>
+                  <span class="text-[9px] font-extrabold text-[#0C4137]">APPROVED • 2026</span>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap justify-between items-center gap-3 pt-2">
+                <button type="button" onclick="pressOfficialStamp('official-stamp-imprint', 'stamp-status-text')" class="px-6 py-3.5 rounded-full bg-gradient-to-r from-[#991b1b] to-[#dc2626] text-white text-xs font-extrabold uppercase shadow-lg hover:scale-[1.02] transition">
+                  🔏 Press Official Admin Stamp
+                </button>
+                <button type="button" onclick="dispatchStampedLetter()" class="px-6 py-3.5 rounded-full bg-[#0C4137] hover:bg-[#06D6A0] hover:text-[#0C4137] text-[#FACC15] text-xs font-extrabold uppercase shadow transition">
+                  🚀 Dispatch Command Letter →
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================================================================
+             SECTION 4: 3 APPROVAL MESSAGE DEMOS (WITH STAMPING)
+             ================================================================== -->
+        <section id="sec-approval-demos" class="admin-section hidden space-y-6">
+          <div>
+            <span class="px-3 py-1 rounded-full bg-[#0C4137] text-[#06D6A0] text-xs font-extrabold uppercase">Executive Sign-Offs</span>
+            <h2 class="text-2xl font-extrabold mt-2 text-[#450a0a]">3 Official Approval Message Demos (With Interactive Stamp)</h2>
+            <p class="text-sm text-slate-600 max-w-[65ch]">Preview how the Super Administrator issues formal stamped approval messages across Finance, Content, and External Partnerships.</p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6" id="three-approval-demos-grid"></div>
+        </section>
+
+        <!-- ==================================================================
+             SECTION 5: NEW BOOK ARRIVAL LETTER TO CONTENT MANAGER
+             ================================================================== -->
+        <section id="sec-new-book-directive" class="admin-section hidden space-y-6">
+          <div>
+            <span class="px-3 py-1 rounded-full bg-[#06D6A0] text-[#0C4137] text-xs font-extrabold uppercase">Catalogue Expansion Order</span>
+            <h2 class="text-2xl font-extrabold mt-2 text-[#450a0a]">Send New Book Arrival Directive Letter to Content Manager</h2>
+            <p class="text-sm text-slate-600 max-w-[65ch]">When new physical book shipments arrive at central receiving, issue an official stamped letter instructing the Content Manager to catalog, translate into 8 languages, and generate copy QR tags.</p>
+          </div>
+
+          <form onsubmit="sendNewBookLetter(event)" class="grid grid-cols-1 lg:grid-cols-12 gap-6 p-6 sm:p-8 rounded-3xl bg-[#E6FBF6] border-2 border-[#06D6A0]/50">
+            <div class="lg:col-span-6 space-y-4">
+              <div>
+                <label class="block text-xs font-extrabold uppercase mb-1">Arriving Book Title / Shipment Batch *</label>
+                <input id="nb-title" required value="The Oromo & Ethiopian Constitutional Compendium (2026 Ed.)" class="w-full px-4 py-3 rounded-xl bg-white border text-sm font-semibold" />
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-extrabold uppercase mb-1">Author / Publisher</label>
+                  <input id="nb-author" required value="Addis Ababa University Press" class="w-full px-4 py-3 rounded-xl bg-white border text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-extrabold uppercase mb-1">Physical Copies Arrived</label>
+                  <input id="nb-copies" type="number" value="45" class="w-full px-4 py-3 rounded-xl bg-white border text-sm font-bold" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-extrabold uppercase mb-1">Target Distribution Branches</label>
+                <select id="nb-branch" class="w-full px-4 py-3 rounded-xl bg-white border text-sm font-bold">
+                  <option>All 5 Connected Libraries (9 copies per branch)</option>
+                  <option>Addis Ababa Central & Bole Medhanialem</option>
+                  <option>Adama, Hawassa & Bahir Dar Regional Branches</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-extrabold uppercase mb-1">Special Cataloguing Instructions</label>
+                <textarea id="nb-notes" rows="3" class="w-full p-3 rounded-xl bg-white border text-sm">Translate metadata into all 8 supported languages (EN, AM, OM, TI, AA, SGW, WAL, SID) and assign QR codes within 24 hours.</textarea>
+              </div>
+            </div>
+
+            <div class="lg:col-span-6 bg-[#fffdf7] p-6 rounded-3xl border-2 border-amber-400 flex flex-col justify-between space-y-4">
+              <div class="space-y-2">
+                <span class="text-xs font-extrabold uppercase text-rose-800">Official Letter to Content Manager</span>
+                <h3 class="text-lg font-editorial font-extrabold text-[#0C4137]">Directive: New Physical Book Shipment Intake</h3>
+                <p id="nb-preview-text" class="text-xs text-slate-700 leading-relaxed bg-white p-4 rounded-2xl border">
+                  To: Senior Content Manager — Please be advised that 45 physical copies of "The Oromo & Ethiopian Constitutional Compendium (2026 Ed.)" have arrived. Proceed with 8-language indexing and QR tagging across All 5 Connected Libraries.
+                </p>
+              </div>
+
+              <div class="flex items-center justify-between gap-3">
+                <div id="nb-stamp-box" class="hidden border-4 border-rose-700 text-rose-800 rounded-full w-24 h-24 flex flex-col items-center justify-center text-center p-1 bg-rose-100/80">
+                  <span class="text-[8px] font-extrabold">IBEX LIB</span>
+                  <span class="text-[10px] font-black text-rose-900">STAMPED</span>
+                  <span class="text-[8px] font-bold">ADMIN HQ</span>
+                </div>
+                <div class="flex flex-wrap gap-2 ml-auto">
+                  <button type="button" onclick="pressOfficialStamp('nb-stamp-box')" class="px-4 py-3 rounded-full bg-rose-700 text-white text-xs font-extrabold">
+                    🔏 Stamp Letter
+                  </button>
+                  <button type="submit" class="px-5 py-3 rounded-full bg-[#0C4137] text-[#FACC15] text-xs font-extrabold uppercase">
+                    Send to Content Manager →
+                  </button>
+                </div>
+              </div>
+            </div>
+          </form>
+        </section>
+
+        <!-- ==================================================================
+             SECTION 6: NEW BUSINESS AGREEMENTS, SPONSORSHIPS & WEBSITE UPDATES
+             ================================================================== -->
+        <section id="sec-agreements-updates" class="admin-section hidden space-y-6">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- New Business Agreement & Sponsorship Form -->
+            <form onsubmit="publishAgreement(event)" class="p-6 rounded-3xl bg-rose-50 border-2 border-rose-300 space-y-4">
+              <span class="px-3 py-1 rounded-full bg-rose-700 text-white text-xs font-extrabold uppercase">Corporate & Institutional Deals</span>
+              <h3 class="text-xl font-extrabold text-[#450a0a]">Sign New Business Agreement / Sponsorship</h3>
+              <p class="text-xs text-slate-600">Signing an agreement automatically notifies Finance Manager, Content Manager, and Reader portals.</p>
+
+              <input id="agr-partner" required placeholder="Partner / Sponsor Name (e.g., Ethio Telecom Digital Literacy Fund)" class="w-full px-4 py-3 rounded-xl bg-white border text-sm font-semibold" />
+              <div class="grid grid-cols-2 gap-3">
+                <select id="agr-type" class="px-3 py-3 rounded-xl bg-white border text-sm font-bold">
+                  <option>Platinum Sponsorship</option>
+                  <option>University Research Partnership</option>
+                  <option>Publishing House Supply Deal</option>
+                  <option>Banking Treasury Alliance</option>
+                </select>
+                <input id="agr-value" required placeholder="Value (e.g., 500,000 ETB Grant)" class="px-3 py-3 rounded-xl bg-white border text-sm font-bold" />
+              </div>
+              <textarea id="agr-terms" rows="3" required placeholder="Key terms & deliverables for Finance & Content teams..." class="w-full p-3 rounded-xl bg-white border text-sm"></textarea>
+              <button type="submit" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#991b1b] to-[#dc2626] text-white text-xs font-extrabold uppercase shadow">
+                🔏 Sign Agreement & Notify All Departments →
+              </button>
+            </form>
+
+            <!-- Website Updates Publisher -->
+            <form onsubmit="publishSiteUpdate(event)" class="p-6 rounded-3xl bg-[#E6FBF6] border-2 border-[#06D6A0]/50 space-y-4">
+              <span class="px-3 py-1 rounded-full bg-[#0C4137] text-[#FACC15] text-xs font-extrabold uppercase">Platform Release Control</span>
+              <h3 class="text-xl font-extrabold text-[#0C4137]">Publish Official Website Update</h3>
+              <p class="text-xs text-slate-600">Announce new features, language packs, chair expansions, or scheduled maintenance across the platform.</p>
+
+              <input id="upd-version" required value="v4.2 — 8-Language Expansion & 320 Smart Chairs" class="w-full px-4 py-3 rounded-xl bg-white border text-sm font-semibold" />
+              <select id="upd-audience" class="w-full px-4 py-3 rounded-xl bg-white border text-sm font-bold">
+                <option>All Portals (Users, Content Manager & Finance Manager)</option>
+                <option>User Website Only</option>
+                <option>Staff Portals (Content & Finance)</option>
+              </select>
+              <textarea id="upd-notes" rows="3" required placeholder="Describe what changed in this update..." class="w-full p-3 rounded-xl bg-white border text-sm">Added Afar, Sebat Bet Gurage, Wolayita, Sidama, and Tigrinya language support plus 5 ETB reading chair reservations across all 5 branches.</textarea>
+              <button type="submit" class="w-full py-3.5 rounded-2xl bg-[#0C4137] text-[#FACC15] text-xs font-extrabold uppercase shadow">
+                🚀 Broadcast Website Update Live →
+              </button>
+            </form>
+          </div>
+        </section>
+
+        <!-- ==================================================================
+             SECTION 7: LIVE USER INTERACTION & PLATFORM MONITOR
+             ================================================================== -->
+        <section id="sec-user-telemetry" class="admin-section hidden space-y-6">
+          <div>
+            <span class="px-3 py-1 rounded-full bg-[#0C4137] text-[#06D6A0] text-xs font-extrabold uppercase">Real-Time Analytics</span>
+            <h2 class="text-2xl font-extrabold mt-2 text-[#450a0a]">Live User Interaction & Branch Activity Monitor</h2>
+            <p class="text-sm text-slate-600">Observe how readers interact with the 3,050+ book catalogue, 5 ETB reading chairs, 8 languages, and AI assistant in real time.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="p-5 rounded-3xl bg-[#0C4137] text-white space-y-1">
+              <span class="text-xs text-[#06D6A0] font-extrabold uppercase">Active Reader Sessions</span>
+              <p class="text-3xl font-extrabold">1,284 Online</p>
+              <p class="text-xs opacity-80">Peak traffic at Addis Central & Bole</p>
+            </div>
+            <div class="p-5 rounded-3xl bg-[#E6FBF6] border border-[#06D6A0] space-y-1">
+              <span class="text-xs text-[#059669] font-extrabold uppercase">Today's Chair & Club Bookings</span>
+              <p class="text-3xl font-extrabold">214 / 320 Chairs</p>
+              <p class="text-xs text-slate-600">67% live branch seat occupancy</p>
+            </div>
+            <div class="p-5 rounded-3xl bg-rose-50 border border-rose-300 space-y-1">
+              <span class="text-xs text-rose-800 font-extrabold uppercase">Top Language Selection</span>
+              <p class="text-3xl font-extrabold text-[#450a0a]">AM / EN / OM</p>
+              <p class="text-xs text-slate-600">+ TI, AA, SGW, WAL, SID active</p>
+            </div>
+          </div>
+
+          <div class="p-6 rounded-3xl bg-white border border-[#0C4137]/15 space-y-3">
+            <h3 class="font-extrabold text-lg">Live Reader Interaction Stream</h3>
+            <div id="user-stream-list" class="divide-y text-xs"></div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    // ========================================================================
+    // 1. DATA: 3-QUARTER REPORTS, 12 COMMAND LETTERS & 3 APPROVAL DEMOS
+    // ========================================================================
+    let stampsIssued = 18;
+    let sponsorsCount = 6;
+
+    const quarterReports = [
+      {
+        quarter: 'Finance Manager',
+        code: 'FIN-INC-WK-2026',
+        title: 'Weekly Website Income & 10-Bank Reconciliation Report',
+        sender: 'Senior Finance Manager',
+        summary: 'Gross weekly income reached 38,450 ETB across CBE and 9 national banks. 100% settlement match achieved with zero chargebacks.',
+        badgeColor: 'bg-amber-400 text-[#0C4137]'
+      },
+      {
+        quarter: 'Finance Manager',
+        code: 'FIN-INV-MO-2026',
+        title: 'Monthly Capital Investment & Chair Expansion Request',
+        sender: 'Senior Finance Manager',
+        summary: 'Requests Super Admin authorization for 185,000 ETB rare Ethiopian book acquisition and 120 smart reading chairs for Bole & Hawassa.',
+        badgeColor: 'bg-amber-400 text-[#0C4137]'
+      },
+      {
+        quarter: 'Content Manager',
+        code: 'CM-WK-2026-W49',
+        title: 'Weekly 3,050+ Catalogue & 8-Language Localization Report',
+        sender: 'Senior Content Manager',
+        summary: 'Added 42 new titles, audited 186 reader reviews (99.4% safe), and mediated 4 reader return-grace compromises amicably.',
+        badgeColor: 'bg-[#06D6A0] text-[#0C4137]'
+      },
+      {
+        quarter: 'Content Manager',
+        code: 'CM-POL-2026',
+        title: 'Community Guidelines & Rare-Book Preservation Audit',
+        sender: 'Senior Content Manager',
+        summary: 'All 5 branches passed physical-only copyright and cultural inclusivity inspections. Recommends new Sidama & Afar folklore acquisitions.',
+        badgeColor: 'bg-[#06D6A0] text-[#0C4137]'
+      },
+      {
+        quarter: 'Users',
+        code: 'USR-FDB-882',
+        title: 'Reader Community Feedback & Weekend Hours Extension Request',
+        sender: 'Dimetros Hailnek & Bole Readers Circle (142 Signatures)',
+        summary: 'Readers praise the 5 ETB reading chair system and request extending Sunday evening hours at Bole Medhanialem until 10:30 PM.',
+        badgeColor: 'bg-rose-600 text-white'
+      },
+      {
+        quarter: 'Users',
+        code: 'USR-FDB-889',
+        title: 'Legal & Researcher Career Privilege Verification Report',
+        sender: 'Addis Ababa Bar Readers Group',
+        summary: 'Confirms smooth National ID (Fayda) upload verification and +4 bonus borrowing days for verified legal professionals.',
+        badgeColor: 'bg-rose-600 text-white'
+      }
+    ];
+
+    // 12 Official Command Letter Templates
+    const TWELVE_COMMAND_TEMPLATES = [
+      {
+        code: 'ADM-CMD-01',
+        category: 'Investment',
+        title: 'Investment Capital Authorization Directive',
+        recipient: 'Finance Manager & Treasury Department',
+        body: 'BY ORDER OF THE SUPER ADMINISTRATOR:\n\nYou are hereby authorized to release 185,000 ETB from the Commercial Bank of Ethiopia (CBE) Capital Reserve for the acquisition of rare Ethiopian manuscripts and ergonomic reading chairs across all 5 branches. Submit disbursement receipts within 7 business days.'
+      },
+      {
+        code: 'ADM-CMD-02',
+        category: 'Content & Books',
+        title: 'New Book Shipment Intake & 8-Language Indexing Order',
+        recipient: 'Senior Content Manager',
+        body: 'BY ORDER OF THE SUPER ADMINISTRATOR:\n\nUpon receipt of new physical book shipments, your department is directed to classify each title by subject content, complete metadata translations across all 8 languages, and affix copy-level QR codes within 24 hours.'
+      },
+      {
+        code: 'ADM-CMD-03',
+        category: 'Sponsorship',
+        title: 'New Corporate Sponsorship & Partner Onboarding Directive',
+        recipient: 'Finance Manager, Content Manager & Branch Directors',
+        body: 'BY ORDER OF THE SUPER ADMINISTRATOR:\n\nThe Ibex Lib has executed a new Platinum Literacy Sponsorship Agreement. Finance shall open a dedicated grant ledger, and Content Management shall feature partner recognition across all 5 library lobbies.'
+      },
+      {
+        code: 'ADM-CMD-04',
+        category: 'User Governance',
+        title: 'Overdue Legal Review & Reader Compromise Policy Directive',
+        recipient: 'Content Manager & Branch Circulation Desks',
+        body: 'BY ORDER OF THE SUPER ADMINISTRATOR:\n\nAll first-time minor return delays caused by verified transit disruptions may be resolved via fair mediation, while willful unreturned loans exceeding 14 days shall be escalated to the Legal Examination Board.'
+      },
+      {
+        code: 'ADM-CMD-05',
+        category: 'Operations',
+        title: '320 Reading Chairs & 5 ETB Booking Optimization Order',
+        recipient: 'All 5 Library Branch Managers',
+        body: 'BY ORDER OF THE SUPER ADMINISTRATOR:\n\nEnsure all 320 reading chairs and desk lamps across Addis Central, Bole, Adama, Hawassa, and Bahir Dar are inspected daily before 7:30 AM opening to guarantee seamless 5 ETB chair reservations.'
+      },
+      {
+        code: 'ADM-CMD-06',
+        category: 'Banking & Audit',
+        title: '10 Ethiopian National Banks Monthly Reconciliation Mandate',
+        recipient: 'Senior Finance Manager',
+        body: 'BY ORDER OF THE SUPER ADMINISTRATOR:\n\nCompile certified monthly statements and official bank letters from Commercial Bank of Ethiopia (CBE) and all 9 partner Ethiopian banks for executive audit filing by the 3rd of each month.'
+      },
+      {
+        code: 'ADM-CMD-07',
+        category: 'Events & Culture',
+        title: 'National Book Club Weekend Symposium Directive',
+        recipient: 'Content Manager & Event Coordinators',
+        body: 'BY ORDER OF THE SUPER ADMINISTRATOR:\n\nSchedule synchronized weekend Book Club discussions across all 5 libraries and allocate 40 priority seats per branch under the 50 ETB Book Club Event Pass program.'
+      },
+      {
+        code: 'ADM-CMD-08',
+        category: 'Security & ID',
+        title: 'National ID (Fayda) Data Encryption & Privacy Audit Order',
+        recipient: 'System Security & Branch Verification Officers',
+        body: 'BY ORDER OF THE SUPER ADMINISTRATOR:\n\nConduct a mandatory quarterly encryption audit of all uploaded member National ID documents to uphold strict zero-leak privacy standards.'
+      },
+      {
+        code: 'ADM-CMD-09',
+        category: 'Pricing & Tiers',
+        title: 'Career Privilege (+4 Bonus Days) & Premium Tier Mandate',
+        recipient: 'Finance Manager & User Support (Short Line 1763)',
+        body: 'BY ORDER OF THE SUPER ADMINISTRATOR:\n\nVerified lawyers, doctors, teachers, engineers, and researchers shall automatically receive +4 bonus borrowing days, and customer support line 1763 shall prioritize member inquiries.'
+      },
+      {
+        code: 'ADM-CMD-10',
+        category: 'Expansion',
+        title: 'Regional Library Branch Feasibility & Solar Power Directive',
+        recipient: 'Finance & Infrastructure Committee',
+        body: 'BY ORDER OF THE SUPER ADMINISTRATOR:\n\nPrepare capital feasibility budgets for installing 100% solar backup power at Adama, Hawassa, and Bahir Dar branches following the success at Addis Ababa Central.'
+      },
+      {
+        code: 'ADM-CMD-11',
+        category: 'Author Relations',
+        title: 'Verified Ethiopian & African Authors Royalty & Showcase Order',
+        recipient: 'Content Manager & Author Portal Team',
+        body: 'BY ORDER OF THE SUPER ADMINISTRATOR:\n\nFast-track verification for authors registering via the Author Portal and feature newly donated signed editions on the main landing page showcase.'
+      },
+      {
+        code: 'ADM-CMD-12',
+        category: 'Platform Update',
+        title: 'System-Wide Software Release & Maintenance Notice',
+        recipient: 'All Departments & Library Members',
+        body: 'BY ORDER OF THE SUPER ADMINISTRATOR:\n\nAll portals shall deploy the v4.2 platform upgrade tonight at 11:30 PM EAT with zero expected downtime for active reservations and QR checkouts.'
+      }
+    ];
+
+    // 3 Official Approval Message Demos
+    const THREE_APPROVAL_DEMOS = [
+      {
+        id: 'demo-app-1',
+        badge: 'Approval Demo #1 • Finance & Investment',
+        title: 'Approval of 185,000 ETB Rare Book & Chair Investment',
+        to: 'To: Finance Manager',
+        body: 'Your Monthly Investment Proposal (FIN-INV-MO-2026) for 185,000 ETB is hereby APPROVED. Proceed with CBE capital disbursement and submit vendor invoices.'
+      },
+      {
+        id: 'demo-app-2',
+        badge: 'Approval Demo #2 • Content & Catalogue',
+        title: 'Approval of 8-Language Folklore & Legal Collection',
+        to: 'To: Content Manager',
+        body: 'Your request to publish 120 new Sidama, Afar, Wolayita, Gurage, and Tigrinya titles into the 3,050+ catalogue is APPROVED with immediate effect.'
+      },
+      {
+        id: 'demo-app-3',
+        badge: 'Approval Demo #3 • User Community',
+        title: 'Approval of Sunday Extended Reading Hours at Bole',
+        to: 'To: Bole Branch & Readers Circle',
+        body: 'In response to User Report USR-FDB-882, Sunday reading hours at Bole Medhanialem Innovation Library are APPROVED for extension until 10:30 PM.'
+      }
+    ];
+
+    const liveUpdates = [
+      { title: '🤝 Platinum Sponsorship Signed: Ethio Digital Literacy Fund (500,000 ETB)', meta: 'Notified Finance, Content & User Portals • Today' },
+      { title: '🚀 Website Update v4.2 Deployed: 8 Ethiopian Languages & 3,050+ Books', meta: 'Broadcasted by Super Admin • Yesterday' },
+      { title: '🪑 320 Smart Reading Chairs Live Across All 5 Libraries', meta: '5 ETB Booking Active • Dec 2, 2026' }
+    ];
+
+    const userInteractions = [
+      { user: 'Dimetros Hailnek (Lawyer)', action: 'Reserved "Fikir Eske Mekabir" + Booked Chair #14 at Addis Central (5 ETB)', time: '2 mins ago' },
+      { user: 'Selamawit Tadesse', action: 'Booked Book Club Event Seat at Bole Medhanialem (50 ETB via CBE)', time: '7 mins ago' },
+      { user: 'Bekele Gemechu', action: 'Switched interface to Afaan Oromoo & searched 3,050+ catalogue', time: '14 mins ago' },
+      { user: 'Tigist Hailemariam', action: 'Uploaded National ID (Fayda) & upgraded to Monthly Premium (250 ETB)', time: '21 mins ago' },
+      { user: 'Dawit Mekonnen', action: 'Joined Atomic Habits Mastermind Club at Bole Branch', time: '34 mins ago' }
+    ];
+
+    let selectedTemplateIdx = 0;
+
+    // ========================================================================
+    // 2. UI FUNCTIONS & STAMPING MECHANIC
+    // ========================================================================
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 4200);
+    }
+
+    function switchSection(id, btn) {
+      document.querySelectorAll('.admin-section').forEach(s => s.classList.add('hidden'));
+      document.getElementById(`sec-${id}`).classList.remove('hidden');
+      if (btn) {
+        document.querySelectorAll('.nav-item').forEach(n => {
+          n.classList.remove('bg-gradient-to-r', 'from-[#b91c1c]', 'to-[#991b1b]', 'text-white', 'border', 'border-[#FACC15]/50', 'shadow');
+        });
+        btn.classList.add('bg-gradient-to-r', 'from-[#b91c1c]', 'to-[#991b1b]', 'text-white', 'border', 'border-[#FACC15]/50', 'shadow');
+      }
+    }
+
+    // Press Official Super Admin Stamp
+    function pressOfficialStamp(stampElId, statusElId) {
+      const el = document.getElementById(stampElId);
+      el.classList.remove('hidden', 'stamp-pressed');
+      void el.offsetWidth; // trigger reflow for animation
+      el.classList.add('stamp-pressed');
+
+      if (statusElId) {
+        document.getElementById(statusElId).textContent = 'Status: 🔏 STAMPED & AUTHENTICATED BY SUPER ADMINISTRATOR';
+        document.getElementById(statusElId).className = 'text-xs font-extrabold text-rose-800';
+      }
+      stampsIssued += 1;
+      document.getElementById('stamp-counter-pill').textContent = `🔏 Official Stamps Issued: ${stampsIssued}`;
+      showToast('🔏 Official Super Administrator Seal pressed onto document!');
+    }
+
+    function renderCommandHub() {
+      document.getElementById('hub-reports-preview').innerHTML = quarterReports.slice(0, 4).map(r => `
+        <div class="p-4 rounded-2xl bg-rose-50/60 border border-rose-200 flex items-start justify-between gap-3">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${r.badgeColor}">${r.quarter}</span>
+            <h4 class="font-extrabold text-sm mt-1">${r.title}</h4>
+            <p class="text-xs text-slate-600 mt-0.5">${r.summary}</p>
+          </div>
+          <button onclick="replyWithCommand('${r.quarter}')" class="px-3 py-1.5 rounded-full bg-[#0C4137] text-[#FACC15] text-[11px] font-extrabold shrink-0">
+            Reply Letter
+          </button>
+        </div>
+      `).join('');
+
+      document.getElementById('hub-updates-preview').innerHTML = liveUpdates.map(u => `
+        <div class="p-3.5 rounded-2xl bg-white border border-[#06D6A0]/40">
+          <p class="font-extrabold text-[#0C4137]">${u.title}</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">${u.meta}</p>
+        </div>
+      `).join('');
+    }
+
+    function filterReports(quarter, btn) {
+      if (btn) {
+        document.querySelectorAll('.rep-filter').forEach(b => b.classList.remove('bg-[#7f1d1d]', 'text-white'));
+        btn.classList.add('bg-[#7f1d1d]', 'text-white');
+      }
+      const list = quarter === 'ALL' ? quarterReports : quarterReports.filter(r => r.quarter === quarter);
+      document.getElementById('reports-inbox-grid').innerHTML = list.map(r => `
+        <div class="p-6 rounded-3xl bg-white border-2 border-rose-200 shadow-sm flex flex-col justify-between space-y-4">
+          <div class="space-y-2">
+            <div class="flex justify-between items-center text-xs font-extrabold">
+              <span class="px-3 py-1 rounded-full ${r.badgeColor}">${r.quarter}</span>
+              <span class="text-slate-400">${r.code}</span>
+            </div>
+            <h3 class="text-lg font-extrabold text-[#0C4137]">${r.title}</h3>
+            <p class="text-xs font-bold text-[#059669]">From: ${r.sender}</p>
+            <p class="text-sm text-slate-700 leading-relaxed">${r.summary}</p>
+          </div>
+          <button onclick="replyWithCommand('${r.quarter}')" class="w-full py-3 rounded-2xl bg-gradient-to-r from-[#991b1b] to-[#0C4137] text-white text-xs font-extrabold uppercase">
+            📜 Issue Stamped Command Response →
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function replyWithCommand(quarter) {
+      const idx = quarter === 'Finance Manager' ? 0 : quarter === 'Content Manager' ? 1 : 3;
+      selectCommandTemplate(idx);
+      switchSection('letter-studio');
+      showToast(`📜 Loaded command template for ${quarter}. Press the stamp before sending!`);
+    }
+
+    // 12 Command Letters Studio
+    function renderTwelveTemplates() {
+      document.getElementById('twelve-templates-list').innerHTML = TWELVE_COMMAND_TEMPLATES.map((tpl, i) => `
+        <button onclick="selectCommandTemplate(${i})" class="w-full text-left p-3.5 rounded-2xl border transition ${
+          i === selectedTemplateIdx
+            ? 'bg-gradient-to-r from-[#7f1d1d] to-[#0C4137] text-white border-[#FACC15] shadow-md'
+            : 'bg-white hover:bg-rose-50 border-rose-200 text-[#0C4137]'
+        }">
+          <div class="flex justify-between items-center text-[10px] font-extrabold uppercase">
+            <span class="${i === selectedTemplateIdx ? 'text-[#FACC15]' : 'text-rose-700'}">${tpl.code} • ${tpl.category}</span>
+          </div>
+          <strong class="block text-xs mt-0.5">${tpl.title}</strong>
+        </button>
+      `).join('');
+    }
+
+    function selectCommandTemplate(idx) {
+      selectedTemplateIdx = idx;
+      const tpl = TWELVE_COMMAND_TEMPLATES[idx];
+      document.getElementById('ltr-code').textContent = `DIRECTIVE: ${tpl.code} (${tpl.category})`;
+      document.getElementById('ltr-title').textContent = tpl.title;
+      document.getElementById('ltr-recipient').textContent = `To: ${tpl.recipient}`;
+      document.getElementById('ltr-body').value = tpl.body;
+      document.getElementById('official-stamp-imprint').classList.add('hidden');
+      document.getElementById('stamp-status-text').textContent = 'Status: Unstamped — Press the stamp button to authenticate.';
+      document.getElementById('stamp-status-text').className = 'text-xs text-slate-600';
+      renderTwelveTemplates();
+    }
+
+    function dispatchStampedLetter() {
+      const stampHidden = document.getElementById('official-stamp-imprint').classList.contains('hidden');
+      if (stampHidden) {
+        showToast('⚠️ Please press the Official Admin Stamp on the letter before dispatching!');
+        return;
+      }
+      const tpl = TWELVE_COMMAND_TEMPLATES[selectedTemplateIdx];
+      showToast(`🚀 Stamped Directive "${tpl.title}" dispatched to ${tpl.recipient}!`);
+    }
+
+    // Render 3 Approval Message Demos
+    function renderThreeApprovalDemos() {
+      document.getElementById('three-approval-demos-grid').innerHTML = THREE_APPROVAL_DEMOS.map(d => `
+        <div class="p-6 rounded-3xl bg-[#fffdf7] border-2 border-amber-400 shadow-md flex flex-col justify-between space-y-4">
+          <div class="space-y-2">
+            <span class="px-3 py-1 rounded-full bg-rose-700 text-white text-[11px] font-extrabold">${d.badge}</span>
+            <h3 class="text-lg font-editorial font-extrabold text-[#0C4137]">${d.title}</h3>
+            <p class="text-xs font-extrabold text-[#059669]">${d.to}</p>
+            <p class="text-xs text-slate-700 leading-relaxed bg-white p-3.5 rounded-2xl border">${d.body}</p>
+          </div>
+          <div class="flex items-center justify-between pt-2">
+            <div id="${d.id}-stamp" class="hidden border-4 border-rose-700 text-rose-800 rounded-full w-20 h-20 flex flex-col items-center justify-center text-center p-1 bg-rose-100/80">
+              <span class="text-[7px] font-extrabold">IBEX LIB</span>
+              <span class="text-[9px] font-black text-rose-900">APPROVED</span>
+              <span class="text-[7px] font-bold">ADMIN</span>
+            </div>
+            <button onclick="pressOfficialStamp('${d.id}-stamp')" class="ml-auto px-4 py-2.5 rounded-full bg-[#0C4137] hover:bg-rose-700 text-[#FACC15] hover:text-white text-xs font-extrabold transition">
+              🔏 Stamp & Send Demo
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // New Book Arrival Letter to Content Manager
+    function sendNewBookLetter(e) {
+      e.preventDefault();
+      const stampHidden = document.getElementById('nb-stamp-box').classList.contains('hidden');
+      if (stampHidden) {
+        pressOfficialStamp('nb-stamp-box');
+      }
+      const title = document.getElementById('nb-title').value;
+      const copies = document.getElementById('nb-copies').value;
+      const branch = document.getElementById('nb-branch').value;
+      document.getElementById('nb-preview-text').textContent = `To: Senior Content Manager — Stamped directive issued for ${copies} physical copies of "${title}" across ${branch}.`;
+      showToast(`📚 Stamped New Book Arrival Letter sent to Content Manager for "${title}"!`);
+    }
+
+    // Publish Business Agreement & Notify Departments
+    function publishAgreement(e) {
+      e.preventDefault();
+      const partner = document.getElementById('agr-partner').value;
+      const type = document.getElementById('agr-type').value;
+      const val = document.getElementById('agr-value').value;
+      sponsorsCount += 1;
+      document.getElementById('kpi-sponsors').textContent = `${sponsorsCount} Partners`;
+      liveUpdates.unshift({
+        title: `🤝 New Agreement: ${partner} (${type} • ${val})`,
+        meta: 'Notified Finance Manager, Content Manager & User Portals • Just Now'
+      });
+      renderCommandHub();
+      e.target.reset();
+      showToast(`🤝 Agreement with "${partner}" signed & broadcasted to Finance, Content & User portals!`);
+    }
+
+    // Publish Website Update
+    function publishSiteUpdate(e) {
+      e.preventDefault();
+      const ver = document.getElementById('upd-version').value;
+      const aud = document.getElementById('upd-audience').value;
+      liveUpdates.unshift({
+        title: `🚀 Website Update Published: ${ver}`,
+        meta: `Target: ${aud} • Just Now`
+      });
+      renderCommandHub();
+      showToast(`🚀 Website Update "${ver}" broadcasted live!`);
+    }
+
+    function renderUserTelemetry() {
+      document.getElementById('user-stream-list').innerHTML = userInteractions.map(u => `
+        <div class="py-3 flex flex-wrap justify-between items-center gap-2">
+          <div>
+            <strong class="text-[#0C4137]">${u.user}</strong>
+            <span class="text-slate-600 ml-2">${u.action}</span>
+          </div>
+          <span class="px-2.5 py-0.5 rounded-full bg-[#E6FBF6] text-[#059669] font-bold">${u.time}</span>
+        </div>
+      `).join('');
+    }
+
+    // Initialize All Super Admin Views
+    renderCommandHub();
+    filterReports('ALL');
+    selectCommandTemplate(0);
+    renderThreeApprovalDemos();
+    renderUserTelemetry();
+  </script>
+</body>
+</html>
